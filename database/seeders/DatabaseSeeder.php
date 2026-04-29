@@ -10,6 +10,7 @@ class DatabaseSeeder extends Seeder
 {
    public function run(): void
     {
+        $this->call(UserSeeder::class);
         $this->call(divisionSeeder::class);
         $this->call(employmentStatusSeeder::class);
         $this->call(salarayGradeSeeder::class);

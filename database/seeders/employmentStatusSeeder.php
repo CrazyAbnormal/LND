@@ -37,7 +37,12 @@ class employmentStatusSeeder extends Seeder
             ],
         ];
 
-        EmploymentStatus::insert($status);
+        foreach ($status as $item) {
+            EmploymentStatus::updateOrCreate(
+                ['employment_status' => $item['employment_status']],
+                ['short_name' => $item['short_name']]
+            );
+        }
 
     }
 }

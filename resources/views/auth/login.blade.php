@@ -31,15 +31,30 @@
                         </div>
 
                         <div class="mt-8 rounded-2xl bg-white/95 p-8 shadow-2xl ring-1 ring-black/5">
-                            <form method="post" action="#" class="flex flex-col gap-5">
+                            <form method="post" action="{{ route('login') }}" class="flex flex-col gap-5">
                                 @csrf
+
+                                @if (session('status'))
+                                    <div class="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+                                        {{ session('status') }}
+                                    </div>
+                                @endif
+
+                                @if ($errors->any())
+                                    <div class="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                                        {{ $errors->first() }}
+                                    </div>
+                                @endif
+
                                 <div class="flex flex-col gap-2">
-                                    <label for="username" class="text-sm font-medium text-slate-700">Username</label>
+                                    <label for="email" class="text-sm font-medium text-slate-700">Email Address</label>
                                     <input
-                                        id="username"
-                                        name="username"
-                                        type="text"
+                                        id="email"
+                                        name="email"
+                                        type="email"
+                                        value="{{ old('email') }}"
                                         autocomplete="username"
+                                        required
                                         class="h-11 rounded-md border border-slate-300/80 bg-white px-3 text-slate-900 shadow-sm outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
                                     />
                                 </div>
@@ -51,6 +66,7 @@
                                         name="password"
                                         type="password"
                                         autocomplete="current-password"
+                                        required
                                         class="h-11 rounded-md border border-slate-300/80 bg-white px-3 text-slate-900 shadow-sm outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
                                     />
                                 </div>

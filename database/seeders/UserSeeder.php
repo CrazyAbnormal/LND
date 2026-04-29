@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 
 class UserSeeder extends Seeder
@@ -14,18 +15,22 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = new User();
-        $user->name = 'Nest Nadine Sala-ug';
-        $user->email = 'nadine@dar.sur.com';
-        $user->account_type = 'user';
-        $user->password = bcrypt('nestNadine');
-        $user->save();
+        User::updateOrCreate(
+            ['email' => 'nadine@dar.sur.com'],
+            [
+                'name' => 'Nest Nadine Sala-ug',
+                'account_type' => 'user',
+                'password' => Hash::make('nestNadine'),
+            ]
+        );
 
-        $user = new User();
-        $user->name = 'DAR Records';
-        $user->email = 'dar.records@gmail.com';
-        $user->account_type = 'admin';
-        $user->password = bcrypt('dar-records');
-        $user->save();
+        User::updateOrCreate(
+            ['email' => 'dar.records@gmail.com'],
+            [
+                'name' => 'DAR Records',
+                'account_type' => 'admin',
+                'password' => Hash::make('dar-records'),
+            ]
+        );
     }
 }

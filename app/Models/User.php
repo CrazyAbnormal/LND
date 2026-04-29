@@ -9,7 +9,6 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Sanctum\HasApiTokens;
-use Illuminate\Database\Eloquent\Model;
 
 class User extends Authenticatable
 {
@@ -27,6 +26,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'account_type',
         'password',
     ];
 
@@ -60,7 +60,8 @@ class User extends Authenticatable
         'profile_photo_url',
     ];
 
-    public function employee(){
-        return $this->HasOne(Employee::class, 'id', 'employee_id');
+    public function employee()
+    {
+        return $this->hasOne(Employee::class, 'user_id');
     }
 }

@@ -10,6 +10,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Training;
 
 class User extends Authenticatable
 {
@@ -27,6 +28,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'account_type',
         'password',
     ];
 
@@ -62,5 +64,10 @@ class User extends Authenticatable
 
     public function employee(){
         return $this->HasOne(Employee::class, 'id', 'employee_id');
+    }
+
+    public function trainings()
+    {
+        return $this->hasMany(Training::class);
     }
 }

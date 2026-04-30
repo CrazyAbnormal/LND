@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
         $this->call(divisionSeeder::class);
         $this->call(employmentStatusSeeder::class);
         $this->call(salarayGradeSeeder::class);
+        $this->call(UserSeeder::class);
 
     }
 }

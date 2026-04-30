@@ -31,8 +31,7 @@
                         </div>
 
                         <div class="mt-8 rounded-2xl bg-white/95 p-8 shadow-2xl ring-1 ring-black/5">
-                            <form method="post" action="#" class="flex flex-col gap-5">
-                                @csrf
+                            <form method="get" action="{{ route('user.dashboard') }}" class="flex flex-col gap-5">
                                 <div class="flex flex-col gap-2">
                                     <label for="username" class="text-sm font-medium text-slate-700">Username</label>
                                     <input

@@ -46,7 +46,12 @@ class divisionSeeder extends Seeder
 
         ];
 
-        Division::insert($division);
+        foreach ($division as $item) {
+            Division::updateOrCreate(
+                ['division_name' => $item['division_name']],
+                ['short_name' => $item['short_name']]
+            );
+        }
 
     }
 }

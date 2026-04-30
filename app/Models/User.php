@@ -62,8 +62,9 @@ class User extends Authenticatable
         'profile_photo_url',
     ];
 
-    public function employee(){
-        return $this->HasOne(Employee::class, 'id', 'employee_id');
+    public function employee()
+    {
+        return $this->hasOne(Employee::class, 'user_id');
     }
 
     public function trainings()

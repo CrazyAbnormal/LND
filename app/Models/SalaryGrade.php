@@ -8,8 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 class SalaryGrade extends Model
 {
     use HasFactory;
+
     protected $table = 'salary_grade';
+
     protected $fillable = [
-       'grade',
+        'salary_grade',
     ];
 }

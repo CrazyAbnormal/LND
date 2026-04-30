@@ -50,7 +50,12 @@ class salarayGradeSeeder extends Seeder
             ],
         ];
 
-        SalaryGrade::insert($sg);
+        foreach ($sg as $item) {
+            SalaryGrade::updateOrCreate(
+                ['salary_grade' => (string) $item['salary_grade']],
+                ['salary_grade' => (string) $item['salary_grade']]
+            );
+        }
 
     }
 }

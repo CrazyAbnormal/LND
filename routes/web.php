@@ -8,7 +8,9 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Validation\Rule;
+use App\Http\Controllers\TrainingController;
+use App\Models\Training;
+use App\Models\User;
 
 $employeeListViewData = static function (): array {
     return [

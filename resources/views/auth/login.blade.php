@@ -31,21 +31,7 @@
                         </div>
 
                         <div class="mt-8 rounded-2xl bg-white/95 p-8 shadow-2xl ring-1 ring-black/5">
-                            <form method="post" action="{{ route('login') }}" class="flex flex-col gap-5">
-                                @csrf
-
-                                @if (session('status'))
-                                    <div class="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-                                        {{ session('status') }}
-                                    </div>
-                                @endif
-
-                                @if ($errors->any())
-                                    <div class="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                                        {{ $errors->first() }}
-                                    </div>
-                                @endif
-
+                            <form method="get" action="{{ route('user.dashboard') }}" class="flex flex-col gap-5">
                                 <div class="flex flex-col gap-2">
                                     <label for="email" class="text-sm font-medium text-slate-700">Email Address</label>
                                     <input

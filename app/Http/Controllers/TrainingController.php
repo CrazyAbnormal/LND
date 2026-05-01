@@ -3,60 +3,88 @@
 namespace App\Http\Controllers;
 
 use App\Models\Training;
-use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Throwable;
 
 class TrainingController extends Controller
 {
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'classification' => ['required', 'in:Managerial,Supervisory,Technical,Mandatory'],
-            'registration_type' => ['required', 'in:In-House,Registration'],
-            'registration_fee' => ['nullable', 'numeric', 'min:0'],
-            'conducted_by' => ['required', 'string', 'max:255'],
-            'hours' => ['required', 'integer', 'min:0'],
-            'start_date' => ['required', 'date'],
-            'end_date' => ['required', 'date', 'after_or_equal:start_date'],
-            'with_cert' => ['required', 'in:yes,no'],
-            'certificate_image' => ['nullable', 'image', 'max:15360'],
-        ]);
+        $validated = $request->validate(
+            [
+                'title' => ['required', 'string', 'max:255'],
+                'classification' => ['required', 'in:Managerial,Supervisory,Technical,Mandatory'],
+                'registration_type' => ['required', 'in:In-House,Registration'],
+                'registration_fee' => ['nullable', 'numeric', 'min:0'],
+                'conducted_by' => ['required', 'string', 'max:255'],
+                'hours' => ['required', 'integer', 'min:0'],
+                'start_date' => ['required', 'date'],
+                'end_date' => ['required', 'date', 'after_or_equal:start_date'],
+                'with_cert' => ['required', 'in:yes,no'],
+                'certificate_image' => ['nullable', 'image', 'max:15360'],
+            ],
+            [
+                'title.required' => 'Please enter the training title.',
+                'classification.required' => 'Please choose the training classification.',
+                'registration_type.required' => 'Please choose whether the training is in-house or registration.',
+                'registration_fee.numeric' => 'The registration fee must be a valid number.',
+                'conducted_by.required' => 'Please enter who conducted the training.',
+                'hours.required' => 'Please enter the number of hours.',
+                'start_date.required' => 'Please choose the training start date.',
+                'end_date.required' => 'Please choose the training end date.',
+                'end_date.after_or_equal' => 'The end date must be the same as or later than the start date.',
+                'with_cert.required' => 'Please choose whether the training has a certificate.',
+                'certificate_image.image' => 'The certificate must be an image file.',
+            ],
+        );
 
-        $user = User::first();
+        $user = $request->user();
 
-        if (!$user) {
-            return redirect()->route('user.dashboard')->withErrors('No user found to attach training.');
-        }
+        abort_unless($user, 403);
 
-        $certificatePath = null;
-        if ($request->hasFile('certificate_image')) {
-            $certDir = public_path('certificates');
-            if (!is_dir($certDir)) {
-                mkdir($certDir, 0755, true);
+        try {
+            $certificatePath = null;
+
+            if ($request->hasFile('certificate_image')) {
+                $certificateDirectory = public_path('certificates');
+
+                if (! is_dir($certificateDirectory)) {
+                    mkdir($certificateDirectory, 0755, true);
+                }
+
+                $file = $request->file('certificate_image');
+                $filename = Str::uuid()->toString().'.'.$file->getClientOriginalExtension();
+                $file->move($certificateDirectory, $filename);
+                $certificatePath = 'certificates/'.$filename;
             }
 
-            $file = $request->file('certificate_image');
-            $filename = Str::uuid()->toString() . '.' . $file->getClientOriginalExtension();
-            $file->move($certDir, $filename);
-            $certificatePath = 'certificates/' . $filename;
+            Training::create([
+                'user_id' => $user->id,
+                'title' => $validated['title'],
+                'classification' => $validated['classification'],
+                'registration_type' => $validated['registration_type'],
+                'registration_fee' => $validated['registration_fee'] ?? null,
+                'conducted_by' => $validated['conducted_by'],
+                'hours' => $validated['hours'],
+                'start_date' => $validated['start_date'],
+                'end_date' => $validated['end_date'],
+                'with_cert' => $validated['with_cert'] === 'yes',
+                'certificate_path' => $certificatePath,
+            ]);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'training' => 'The training could not be saved right now. Please try again.',
+                ]);
         }
 
-        Training::create([
-            'user_id' => $user->id,
-            'title' => $validated['title'],
-            'classification' => $validated['classification'],
-            'registration_type' => $validated['registration_type'],
-            'registration_fee' => $validated['registration_fee'] ?? null,
-            'conducted_by' => $validated['conducted_by'],
-            'hours' => $validated['hours'],
-            'start_date' => $validated['start_date'],
-            'end_date' => $validated['end_date'],
-            'with_cert' => $validated['with_cert'] === 'yes',
-            'certificate_path' => $certificatePath,
-        ]);
-
-        return redirect()->route('user.dashboard')->setStatusCode(303);
+        return redirect()
+            ->route('user.dashboard')
+            ->with('status', 'Training added successfully.');
     }
 }

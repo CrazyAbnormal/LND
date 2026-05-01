@@ -217,13 +217,6 @@
                                                     </th>
                                                 @endforeach
                                             </tr>
-                                            <tr class="bg-[#fafcf7]">
-                                                @foreach ($employeeHeaders as $header)
-                                                    <th class="border border-slate-300 px-2 py-1">
-                                                        <div class="ml-auto flex h-4 w-4 items-center justify-center rounded-xs border border-slate-300 bg-white text-[8px] leading-none text-slate-500">▼</div>
-                                                    </th>
-                                                @endforeach
-                                            </tr>
                                         </thead>
                                         <tbody id="employee-table-body">
                                             @forelse ($employees as $employee)

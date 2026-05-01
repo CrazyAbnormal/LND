@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\TrainingController;
 use App\Models\Division;
 use App\Models\Employee;
 use App\Models\EmploymentStatus;
@@ -8,9 +9,14 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\TrainingController;
-use App\Models\Training;
-use App\Models\User;
+use Illuminate\Validation\Rule;
+
+$userDashboardViewData = static function (?User $user): array {
+    return [
+        'user' => $user,
+        'trainings' => $user ? $user->trainings()->latest()->get() : collect(),
+    ];
+};
 
 $employeeListViewData = static function (): array {
     return [
@@ -92,16 +98,42 @@ Route::view('/login', 'auth.login')
     ->middleware('guest')
     ->name('login');
 
-Route::middleware('auth')->group(function () use ($employeeListViewData, $employeeValidationRules, $accountsViewData, $accountStoreValidationRules, $accountUpdateValidationRules) {
-    Route::view('/dashboard', 'admin.dashboard', [
-        'activePanel' => 'dashboard',
-    ])->name('dashboard');
+Route::middleware('auth')->group(function () use ($accountStoreValidationRules, $accountUpdateValidationRules, $accountsViewData, $employeeListViewData, $employeeValidationRules, $userDashboardViewData) {
+    Route::get('/dashboard', function (Request $request) use ($userDashboardViewData) {
+        $user = $request->user();
 
-    Route::get('/employee-list', function () use ($employeeListViewData) {
+        if ($user?->account_type === 'admin') {
+            return view('admin.dashboard', [
+                'activePanel' => 'dashboard',
+            ]);
+        }
+
+        return view('user.dashboard', [
+            ...$userDashboardViewData($user),
+        ]);
+    })->name('dashboard');
+
+    Route::get('/user', function (Request $request) use ($userDashboardViewData) {
+        $user = $request->user();
+
+        if ($user?->account_type === 'admin') {
+            return redirect()->route('dashboard');
+        }
+
+        return view('user.dashboard', $userDashboardViewData($user));
+    })->name('user.dashboard');
+
+    Route::post('/trainings', [TrainingController::class, 'store'])->name('trainings.store');
+
+    Route::get('/employee-list', function (Request $request) use ($employeeListViewData) {
+        abort_unless($request->user()?->account_type === 'admin', 403);
+
         return view('admin.dashboard', $employeeListViewData());
     })->name('employee-list');
 
     Route::post('/employee-list', function (Request $request) use ($employeeValidationRules) {
+        abort_unless($request->user()?->account_type === 'admin', 403);
+
         $validated = $request->validate($employeeValidationRules());
 
         Employee::create($validated);
@@ -112,6 +144,8 @@ Route::middleware('auth')->group(function () use ($employeeListViewData, $employ
     })->name('employee-list.store');
 
     Route::put('/employee-list/{employee}', function (Request $request, Employee $employee) use ($employeeValidationRules) {
+        abort_unless($request->user()?->account_type === 'admin', 403);
+
         $validated = $request->validate($employeeValidationRules());
 
         $employee->update($validated);
@@ -122,6 +156,8 @@ Route::middleware('auth')->group(function () use ($employeeListViewData, $employ
     })->name('employee-list.update');
 
     Route::delete('/employee-list', function (Request $request) {
+        abort_unless($request->user()?->account_type === 'admin', 403);
+
         $validated = $request->validate([
             'ids' => ['required', 'array', 'min:1'],
             'ids.*' => ['required', 'exists:employee,id'],
@@ -136,11 +172,15 @@ Route::middleware('auth')->group(function () use ($employeeListViewData, $employ
             ->with('status', 'Selected employee records deleted.');
     })->name('employee-list.destroy-selected');
 
-    Route::get('/accounts', function () use ($accountsViewData) {
+    Route::get('/accounts', function (Request $request) use ($accountsViewData) {
+        abort_unless($request->user()?->account_type === 'admin', 403);
+
         return view('admin.dashboard', $accountsViewData());
     })->name('accounts');
 
     Route::post('/accounts', function (Request $request) use ($accountStoreValidationRules) {
+        abort_unless($request->user()?->account_type === 'admin', 403);
+
         $validated = $request->validate($accountStoreValidationRules());
 
         User::create([
@@ -156,6 +196,8 @@ Route::middleware('auth')->group(function () use ($employeeListViewData, $employ
     })->name('accounts.store');
 
     Route::put('/accounts/{account}', function (Request $request, User $account) use ($accountUpdateValidationRules) {
+        abort_unless($request->user()?->account_type === 'admin', 403);
+
         $validated = $request->validate($accountUpdateValidationRules($account));
 
         $accountData = [
@@ -164,7 +206,7 @@ Route::middleware('auth')->group(function () use ($employeeListViewData, $employ
             'account_type' => $validated['account_type'],
         ];
 
-        if (!empty($validated['password'])) {
+        if (! empty($validated['password'])) {
             $accountData['password'] = Hash::make($validated['password']);
         }
 
@@ -176,6 +218,8 @@ Route::middleware('auth')->group(function () use ($employeeListViewData, $employ
     })->name('accounts.update');
 
     Route::delete('/accounts', function (Request $request) {
+        abort_unless($request->user()?->account_type === 'admin', 403);
+
         $validated = $request->validate([
             'ids' => ['required', 'array', 'min:1'],
             'ids.*' => ['required', 'exists:users,id'],
@@ -204,7 +248,11 @@ Route::middleware('auth')->group(function () use ($employeeListViewData, $employ
             ->with('status', $statusMessage);
     })->name('accounts.destroy-selected');
 
-    Route::view('/trainings', 'admin.dashboard', [
-        'activePanel' => 'trainings',
-    ])->name('trainings');
+    Route::get('/trainings', function (Request $request) {
+        abort_unless($request->user()?->account_type === 'admin', 403);
+
+        return view('admin.dashboard', [
+            'activePanel' => 'trainings',
+        ]);
+    })->name('trainings');
 });

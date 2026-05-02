@@ -45,8 +45,9 @@ $employeeListViewData = static function (): array {
             ->orderBy('division_name')
             ->get(['id', 'division_name', 'short_name']),
         'salaryGradeOptions' => SalaryGrade::query()
-            ->orderByRaw('salary_grade + 0')
-            ->get(['id', 'salary_grade']),
+            ->get(['id', 'salary_grade'])
+            ->sortBy(static fn ($salaryGrade) => (int) $salaryGrade->salary_grade)
+            ->values(),
         'employmentStatusOptions' => EmploymentStatus::query()
             ->orderBy('employment_status')
             ->get(['id', 'employment_status', 'short_name']),
